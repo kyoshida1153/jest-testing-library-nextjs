@@ -56,3 +56,50 @@ src\components\InputText.test.tsx
 - **`toBeDisabled` / `toBeEnabled`**: <br>「バリデーションが通るまでボタンを押せない」といった仕様をテストするのに便利です。
 - **`getByTestId`**: <br>「送信済み: {text}」のような動的な文字列は `getByText` で探しにくい場合があります。その際はコンポーネント側に `data-testid` を付与して狙い撃ちするとテストが安定します。
 - **`toHaveValue`**: <br>`input` の中身が期待通りかチェックします。
+
+### 非同期処理のテスト（APIからデータを取得して表示）
+
+**fetch をモック化する方法**
+
+- 【推奨】spyOn を使う
+- 【お手軽】jest.fn() を global.fetch に直接代入する
+
+#### spyOn を使う
+
+```
+src\components\UserListSpyOn.tsx
+src\components\UserListSpyOn.test.tsx
+```
+
+**ポイント**
+
+- **`jest.spyOn(global, "fetch")`**:<br> Jest では `global` オブジェクトに対して `spyOn` を使うのがクリーンな書き方です。Vitest なら `vi.stubGlobal` にあたる。
+- **型の解決**:<br> TypeScript を使用している場合、`as Response` をつけることで `json` 以外のプロパティ（`ok`, `status` など）が足りないという型エラーを防げます。
+- **`afterEach` でのリセット**:<br> `jest.spyOn` を使った場合、他のテストに影響を与えないよう `jest.restoreAllMocks()` で元の状態に戻すのがベストプラクティスです。
+
+<br>
+
+**Next.js なら whatwg-fetch ライブラリが必要**
+
+Next.js のプロジェクトであれば、ブラウザと同じように fetch が使えることを期待するため、テスト環境全体に fetch のポリフィル（補完ライブラリ）を入れるのが一般的です。
+
+```bash
+npm install -D whatwg-fetch
+```
+
+```ts
+// jest.setup.ts
+import '@testing-library/jest-dom'
+import 'whatwg-fetch' // これを追加
+```
+
+これで global.fetch が存在するようになるため、元の jest.spyOn(global, "fetch") という書き方が通るようになります。
+
+#### jest.fn() を global.fetch に直接代入する
+
+```
+src\components\UserListFn.tsx
+src\components\UserListFn.test.tsx
+```
+
+jest.spyOn は対象のプロパティ（今回のケースだと global.fetch）が存在している必要がありますが、存在しない場合は直接関数を代入することで解決できます。

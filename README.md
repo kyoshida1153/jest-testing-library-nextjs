@@ -42,3 +42,17 @@ src\components\Counter.test.tsx
 1. **`userEvent.setup()`**: <br>テストの冒頭で呼び出すのが推奨されています。これにより、ブラウザのイベント（`keydown` や `pointerdown` など）が正しい順序で発生するようになります。
 2. **`await` の使用**: <br>ユーザーの操作は現実世界と同じように時間がかかる（非同期）ものとして扱われます。`await` を忘れると、カウントが増える前に検証が走ってしまい、テストが失敗するので注意してください。
 3. **`screen.getByText` の正規表現**: <br>`/現在のカウント: 0/` のようにスラッシュで囲むと、テキストの一部が一致していれば OK になるので、柔軟なテストが書けます。
+
+### 入力フォームのテスト
+
+```
+src\components\InputText.tsx
+src\components\InputText.test.tsx
+```
+
+**テストの解説とコツ**
+
+- **`getByLabelText`**: <br>`label` タグの `htmlFor` と `input` タグの `id` が正しく紐づいていれば、ラベルの文字列で入力を取得できます。これはアクセシビリティ（スクリーンリーダーなど）の観点からも非常に重要なテストです。
+- **`toBeDisabled` / `toBeEnabled`**: <br>「バリデーションが通るまでボタンを押せない」といった仕様をテストするのに便利です。
+- **`getByTestId`**: <br>「送信済み: {text}」のような動的な文字列は `getByText` で探しにくい場合があります。その際はコンポーネント側に `data-testid` を付与して狙い撃ちするとテストが安定します。
+- **`toHaveValue`**: <br>`input` の中身が期待通りかチェックします。

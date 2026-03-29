@@ -30,3 +30,15 @@ React Testing Library では、ユーザーがブラウザを操作する時の�
 3. **`getByLabelText`**: <br>フォームのラベルで探す。
 4. **`getByTestId`**: <br>どうしても探せない場合のみ、HTMLに `data-testid` を付与して探す。
 
+### クリック操作のテスト
+
+```
+src\components\Counter.tsx
+src\components\Counter.test.tsx
+```
+
+**ポイント**
+
+1. **`userEvent.setup()`**: <br>テストの冒頭で呼び出すのが推奨されています。これにより、ブラウザのイベント（`keydown` や `pointerdown` など）が正しい順序で発生するようになります。
+2. **`await` の使用**: <br>ユーザーの操作は現実世界と同じように時間がかかる（非同期）ものとして扱われます。`await` を忘れると、カウントが増える前に検証が走ってしまい、テストが失敗するので注意してください。
+3. **`screen.getByText` の正規表現**: <br>`/現在のカウント: 0/` のようにスラッシュで囲むと、テキストの一部が一致していれば OK になるので、柔軟なテストが書けます。

@@ -103,3 +103,15 @@ src\components\UserListFn.test.tsx
 ```
 
 jest.spyOn は対象のプロパティ（今回のケースだと global.fetch）が存在している必要がありますが、存在しない場合は直接関数を代入することで解決できます。
+
+### カスタムフックのテスト
+
+```
+src\hooks\useCounter.ts
+src\hooks\useCounter.test.ts
+```
+
+**ポイント**
+
+1. **`act` 関数の役割**: <br>React の状態更新（`setState` など）を伴う処理をテストで実行する場合、React が「レンダリングが完了した」と確信できるタイミングを合わせる必要があります。`act` で囲むことで、テストランナーに「この中身が終わるまで待ってから次のアサーション（expect）をしてね」と伝える役割があります。
+2. **`result.current` の参照**: <br>`const { count } = result.current` のように分割代入で変数に取ってしまうと、その変数は**代入時の値で固定**されてしまいます。常に最新の状態をチェックするために、`expect(result.current.count)...` のように、常に `current` プロパティを経由して参照するのが鉄則です。
